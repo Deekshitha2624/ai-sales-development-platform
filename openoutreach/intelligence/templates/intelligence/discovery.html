@@ -1,0 +1,28 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Company Discovery</h2><span class="badge bg-blue">{{ countries|length }} Countries | {{ total_arms }} Search Arms | {{ services_count }} Services</span></div>
+<div class="card">
+  <h3>Discovery Run History</h3>
+  <table>
+    <thead><tr><th>Job ID</th><th>Mode</th><th>Status</th><th>Discovered</th><th>Unique</th><th>Country Yield</th><th>Service Yield</th></tr></thead>
+    <tbody>
+      {% for j in jobs %}
+      <tr><td><code>{{ j.job_id }}</code></td><td>{{ j.mode }}</td><td>{{ j.status }}</td><td>{{ j.companies_discovered }}</td><td>{{ j.unique_companies }}</td><td><code>{{ j.country_yield }}</code></td><td><code>{{ j.service_yield }}</code></td></tr>
+      {% empty %}
+      <tr><td colspan="7">No discovery jobs recorded. Run <code>manage.py run_tectha_pipeline --discovery-only</code>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h3>Configured Country Walk Coverage</h3>
+  <table>
+    <thead><tr><th>Country</th><th>ISO Code</th><th>Search Arms</th><th>Services Covered</th></tr></thead>
+    <tbody>
+      {% for c in plan.countries %}
+      <tr><td>{{ c.country.name }}</td><td><code>{{ c.country.code }}</code></td><td>{{ c.arm_count }}</td><td>{{ c.services_covered|join:", " }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

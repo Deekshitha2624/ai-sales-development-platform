@@ -1,0 +1,32 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Follow-Up Tasks &amp; Reminders</h2></div>
+{% if flash_msg %}<div class="flash flash-ok">{{ flash_msg }}</div>{% endif %}
+<div class="card">
+  <table>
+    <thead><tr><th>Status</th><th>Lead</th><th>Type</th><th>Task &amp; Suggested Next Action</th><th>Due Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td><span class="badge {% if t.status == 'COMPLETED' %}bg-green{% elif t.status == 'OPEN' %}bg-amber{% else %}bg-gray{% endif %}">{{ t.status }}</span></td>
+        <td><a href="{% url 'lead_timeline' t.lead_id %}">{{ t.lead.full_name|default:t.lead_id }}</a></td>
+        <td>{{ t.task_type }}</td>
+        <td><strong>{{ t.title }}</strong><br><small>{{ t.suggested_next_action }}</small></td>
+        <td>{{ t.due_at|date:"Y-m-d H:i" }}</td>
+        <td>
+          {% if t.status == 'OPEN' %}
+          <form method="post" style="display:inline;">
+            <input type="hidden" name="task_id" value="{{ t.pk }}">
+            <button type="submit" name="action" value="complete_task" class="btn btn-green">Complete</button>
+            <button type="submit" name="action" value="cancel_task" class="btn">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No follow-up tasks scheduled.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

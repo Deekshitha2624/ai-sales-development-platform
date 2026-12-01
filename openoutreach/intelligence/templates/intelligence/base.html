@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tec Tha — AI Sales Development Platform</title>
+  <style>
+    :root { --bg: #f8fafc; --sidebar: #0f172a; --card: #ffffff; --border: #e2e8f0; --text: #0f172a; --muted: #64748b; --primary: #2563eb; --green: #16a34a; --amber: #d97706; --red: #dc2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    nav.sidebar { width: 240px; background: var(--sidebar); color: #e2e8f0; padding: 20px 14px; flex-shrink: 0; }
+    nav.sidebar h1 { font-size: 16px; margin: 0 0 4px 8px; color: #fff; }
+    nav.sidebar .sub { font-size: 11px; color: #94a3b8; margin: 0 0 18px 8px; }
+    nav.sidebar a { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 6px; color: #cbd5e1; text-decoration: none; font-size: 13px; margin-bottom: 4px; }
+    nav.sidebar a:hover, nav.sidebar a.active { background: #1e293b; color: #fff; font-weight: 600; }
+    main { flex: 1; padding: 24px 32px; overflow-x: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .header h2 { margin: 0; font-size: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f1f5f9; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .bg-green { background: #dcfce7; color: #166534; }
+    .bg-amber { background: #fef3c7; color: #92400e; }
+    .bg-red { background: #fee2e2; color: #991b1b; }
+    .bg-blue { background: #dbeafe; color: #1e40af; }
+    .bg-gray { background: #f1f5f9; color: #475569; }
+    .btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .flash { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; }
+    .flash-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .flash-err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    input[type=text], input[type=email], input[type=date], textarea, select { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <nav class="sidebar">
+    <h1>Tec Tha SDR</h1>
+    <div class="sub">AI Sales Development Platform</div>
+    <a href="{% url 'overview' %}" class="{% if active_nav == 'overview' %}active{% endif %}">Overview Dashboard</a>
+    <a href="{% url 'discovery' %}" class="{% if active_nav == 'discovery' %}active{% endif %}">Company Discovery</a>
+    <a href="{% url 'research' %}" class="{% if active_nav == 'research' %}active{% endif %}">Research &amp; Evidence</a>
+    <a href="{% url 'qualified_leads' %}" class="{% if active_nav == 'leads' %}active{% endif %}">Qualified Leads <span class="badge bg-blue">{{ daily_accepted }}</span></a>
+    <a href="{% url 'decision_makers' %}" class="{% if active_nav == 'decision_makers' %}active{% endif %}">Decision-Makers</a>
+    <a href="{% url 'email_outreach' %}" class="{% if active_nav == 'outreach' %}active{% endif %}">Email Outreach <span class="badge bg-amber">{{ pending_drafts_count }}</span></a>
+    <a href="{% url 'calling_workspace' %}" class="{% if active_nav == 'calling' %}active{% endif %}">Calling Workspace</a>
+    <a href="{% url 'followups' %}" class="{% if active_nav == 'followups' %}active{% endif %}">Follow-Up Tasks <span class="badge bg-gray">{{ open_tasks_count }}</span></a>
+    <a href="{% url 'audit_logs' %}" class="{% if active_nav == 'audit' %}active{% endif %}">Activity &amp; Audit Logs</a>
+    <a href="{% url 'settings' %}" class="{% if active_nav == 'settings' %}active{% endif %}">Settings &amp; Integrations</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

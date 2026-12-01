@@ -1,0 +1,23 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Decision-Makers</h2></div>
+<div class="card">
+  <table>
+    <thead><tr><th>Name</th><th>Designation</th><th>Company</th><th>Source URL</th><th>Contact Tier</th><th>Email</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a href="{% url 'lead_timeline' r.lead.pk %}"><strong>{{ r.lead.full_name|default:"Unknown" }}</strong></a></td>
+        <td>{{ r.lead.job_title|default:"Unknown" }}</td>
+        <td>{{ r.lead.company.name|default:"Unlinked" }}</td>
+        <td>{% if r.lead.profile_url %}<a href="{{ r.lead.profile_url }}" target="_blank">Profile</a>{% else %}—{% endif %}</td>
+        <td><span class="badge {% if r.contact_tier == 'VERIFIED' %}bg-green{% elif r.contact_tier == 'ENRICHED_UNVERIFIED' %}bg-amber{% else %}bg-gray{% endif %}">{{ r.contact_tier }}</span></td>
+        <td>{{ r.lead.email|default:"Not enriched" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No decision-makers in CRM.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

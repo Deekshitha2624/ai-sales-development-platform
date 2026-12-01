@@ -1,0 +1,26 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Settings &amp; Integrations</h2></div>
+<div class="card">
+  <h3>Provider &amp; Credential Status (Secrets Masked)</h3>
+  <table>
+    <thead><tr><th>Integration</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for i in integrations %}
+      <tr><td><strong>{{ i.name }}</strong></td><td><span class="badge {% if i.ok %}bg-green{% else %}bg-amber{% endif %}">{{ i.status }}</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h3>Authoritative 9 Tec Tha Services</h3>
+  <table>
+    <thead><tr><th>Key</th><th>Display Name</th><th>Description</th></tr></thead>
+    <tbody>
+      {% for s in services %}
+      <tr><td><code>{{ s.key }}</code></td><td><strong>{{ s.display_name }}</strong></td><td>{{ s.description }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Qualified Leads</h2></div>
+<div class="card">
+  <h3>Outreach Lead Records</h3>
+  <table>
+    <thead><tr><th>Lead</th><th>Company</th><th>Role &amp; Services</th><th>Email Verification</th><th>Acceptance</th><th>Rationale</th></tr></thead>
+    <tbody>
+      {% for ol in outreach_leads %}
+      <tr>
+        <td><a href="{% url 'lead_timeline' ol.lead_id %}"><strong>{{ ol.lead.full_name|default:ol.lead_id }}</strong></a><br><small>{{ ol.lead.job_title }}</small></td>
+        <td>{{ ol.company_intelligence.company.name|default:ol.company_intelligence.normalized_domain }}</td>
+        <td>{{ ol.role_relevance }}<br><small>{{ ol.matched_services|join:", " }}</small></td>
+        <td><span class="badge {% if ol.email_verification_status == 'VERIFIED' %}bg-green{% elif ol.email_verification_status == 'RISKY' %}bg-amber{% else %}bg-gray{% endif %}">{{ ol.email_verification_status }}</span><br><small>{{ ol.lead.email|default:"No email" }}</small></td>
+        <td><span class="badge {% if ol.acceptance_status == 'ACCEPTED' %}bg-green{% elif ol.acceptance_status == 'REJECTED' %}bg-red{% else %}bg-amber{% endif %}">{{ ol.acceptance_status }}</span></td>
+        <td>{{ ol.outreach_rationale|default:ol.rejection_reason }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No outreach lead records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

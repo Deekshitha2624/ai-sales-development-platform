@@ -1,0 +1,50 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Databases and local CRM data
+*.sqlite3
+*.sqlite
+*.db
+*.sqlite3-journal
+
+# Personal lead exports
+leads.csv
+tectha_test_leads.csv
+tectha_new_leads.csv
+
+# Backups and generated files
+phase2_backup/
+*.log
+.DS_Store
+Thumbs.db
+
+# Downloaded AI models and cache
+.cache/
+
+# Local databases, CRM records and client data
+data/
+*.sqlite3
+*.sqlite
+*.db
+*.sqlite3-*
+*.backup
+
+# Local configuration
+local.yml
+
+# Project backups
+phase2_backup/

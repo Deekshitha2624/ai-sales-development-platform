@@ -1,0 +1,47 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Cold Calling Copilot Workspace</h2><span class="badge bg-blue">Human-Guided Calling (No Auto-Dial)</span></div>
+{% if flash_msg %}<div class="flash flash-ok">{{ flash_msg }}</div>{% endif %}
+<h3>Prioritized Calling Queue ({{ queue|length }})</h3>
+{% for c in queue %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;">
+    <div><strong>{{ c.outreach_lead.lead.full_name }}</strong> ({{ c.outreach_lead.lead.job_title }}) &mdash; {{ c.outreach_lead.company_intelligence.company.name }}</div>
+    <span class="badge bg-blue">Priority: {{ c.priority_score }}</span>
+  </div>
+  <p style="font-size:13px;"><strong>Opening:</strong> {{ c.opening_statement }}</p>
+  <p style="font-size:13px;"><strong>Reason for Calling:</strong> {{ c.reason_for_calling }}</p>
+  <p style="font-size:12px;"><strong>Discovery Questions:</strong></p>
+  <ul style="font-size:12px;margin-top:0;">{% for q in c.discovery_questions %}<li>{{ q }}</li>{% endfor %}</ul>
+  <p style="font-size:12px;"><strong>Objection Handlers:</strong></p>
+  <ul style="font-size:12px;margin-top:0;">{% for o in c.objection_handlers %}<li><em>"{{ o.objection }}"</em> &rarr; {{ o.response }}</li>{% endfor %}</ul>
+  <form method="post" style="margin-top:10px;border-top:1px solid #e2e8f0;padding-top:10px;">
+    <input type="hidden" name="action" value="log_call">
+    <input type="hidden" name="call_id" value="{{ c.pk }}">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <select name="outcome" style="max-width:200px;margin:0;">
+        {% for val, lbl in outcomes %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+      </select>
+      <input type="date" name="next_followup_at" style="max-width:170px;margin:0;">
+      <input type="text" name="call_notes" placeholder="Call notes..." style="flex:1;margin:0;">
+      <button type="submit" class="btn btn-primary">Log Call Outcome</button>
+    </div>
+  </form>
+</div>
+{% empty %}
+<div class="card">No pending calls in queue.</div>
+{% endfor %}
+<div class="card">
+  <h3>Call History</h3>
+  <table>
+    <thead><tr><th>Lead</th><th>Outcome</th><th>Notes</th><th>Next Follow-up</th><th>Called At</th></tr></thead>
+    <tbody>
+      {% for h in history %}
+      <tr><td>{{ h.outreach_lead.lead.full_name }}</td><td><span class="badge bg-gray">{{ h.outcome }}</span></td><td>{{ h.call_notes }}</td><td>{{ h.next_followup_at|date:"Y-m-d"|default:"—" }}</td><td>{{ h.called_at|date:"Y-m-d H:i" }}</td></tr>
+      {% empty %}
+      <tr><td colspan="5">No completed calls logged yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

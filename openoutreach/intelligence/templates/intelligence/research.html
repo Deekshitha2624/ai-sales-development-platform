@@ -1,0 +1,39 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Company Research &amp; Public Evidence</h2><span class="badge bg-gray">Total Stored Evidence: {{ total_evidence }}</span></div>
+<div class="card">
+  Filter:
+  <a class="btn" href="{% url 'research' %}">All</a>
+  <a class="btn" href="?status=QUALIFIED">QUALIFIED</a>
+  <a class="btn" href="?status=REVIEW">REVIEW</a>
+  <a class="btn" href="?status=REJECTED">REJECTED</a>
+</div>
+{% for r in records %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div><strong>{{ r.company.name|default:r.normalized_domain }}</strong> (<code>{{ r.normalized_domain }}</code>) &middot; {{ r.headcount_display }} &middot; {{ r.industry }}</div>
+    <div>
+      <span class="badge {% if r.qualification_status == 'QUALIFIED' %}bg-green{% elif r.qualification_status == 'REJECTED' %}bg-red{% else %}bg-amber{% endif %}">{{ r.qualification_status }}</span>
+      <span class="badge bg-gray">ICP: {{ r.icp_fit_status }}</span>
+      <span class="badge bg-blue">Intent: {{ r.buying_intent_status }}</span>
+    </div>
+  </div>
+  <p style="font-size:13px;color:#475569;margin:8px 0;">{{ r.decision_rationale }} {% if r.research_error %}<br><strong>Research Note:</strong> {{ r.research_error }}{% endif %}</p>
+  {% if r.matched_services %}<p style="font-size:12px;"><strong>Matched Services:</strong> {{ r.matched_services|join:", " }}</p>{% endif %}
+  {% if r.evidence_list %}
+  <table>
+    <thead><tr><th>Source URL</th><th>Type / Quality</th><th>Excerpt</th></tr></thead>
+    <tbody>
+      {% for ev in r.evidence_list %}
+      <tr><td><a href="{{ ev.source_url }}" target="_blank">{{ ev.source_url }}</a></td><td>{{ ev.source_type }} ({{ ev.evidence_quality }})</td><td>{{ ev.excerpt }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size:12px;color:#64748b;">No public evidence excerpts stored yet.</p>
+  {% endif %}
+</div>
+{% empty %}
+<div class="card">No company research records found.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "intelligence/base.html" %}
+{% block content %}
+<div class="header"><h2>Overview Dashboard</h2><span class="badge bg-blue">Daily Accepted Today: {{ daily_accepted }} / 100</span></div>
+<div class="grid">
+  <div class="card"><div class="stat-label">Companies in CRM</div><div class="stat-val">{{ total_companies }}</div></div>
+  <div class="card"><div class="stat-label">Researched</div><div class="stat-val">{{ researched_companies }}</div></div>
+  <div class="card"><div class="stat-label">Qualified / Review / Rej</div><div class="stat-val">{{ qualified_companies }} / {{ review_companies }} / {{ rejected_companies }}</div></div>
+  <div class="card"><div class="stat-label">Decision-Makers</div><div class="stat-val">{{ total_leads }}</div></div>
+  <div class="card"><div class="stat-label">Verified Emails</div><div class="stat-val">{{ verified_emails }}</div></div>
+  <div class="card"><div class="stat-label">Accepted Leads</div><div class="stat-val">{{ accepted_leads }}</div></div>
+  <div class="card"><div class="stat-label">Emails Sent</div><div class="stat-val">{{ emails_sent }}</div></div>
+  <div class="card"><div class="stat-label">Calls Logged</div><div class="stat-val">{{ calls_logged }}</div></div>
+</div>
+<div class="card">
+  <h3>Recent Pipeline Runs</h3>
+  <table>
+    <thead><tr><th>Job ID</th><th>Mode</th><th>Status</th><th>Discovered</th><th>Unique</th><th>Qualified</th><th>Accepted</th><th>Credits</th></tr></thead>
+    <tbody>
+      {% for j in recent_jobs %}
+      <tr><td><code>{{ j.job_id }}</code></td><td>{{ j.mode }}</td><td><span class="badge bg-gray">{{ j.status }}</span></td><td>{{ j.companies_discovered }}</td><td>{{ j.unique_companies }}</td><td>{{ j.companies_qualified }}</td><td>{{ j.leads_accepted }}</td><td>{{ j.credits_consumed }}</td></tr>
+      {% empty %}
+      <tr><td colspan="8">No pipeline runs recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h3>Recent Audit Activity</h3>
+  <table>
+    <thead><tr><th>Time</th><th>Entity</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for a in recent_audits %}
+      <tr><td>{{ a.created_at|date:"Y-m-d H:i" }}</td><td>{{ a.entity_type }}#{{ a.entity_id }}</td><td><strong>{{ a.action }}</strong></td><td><code>{{ a.details }}</code></td></tr>
+      {% empty %}
+      <tr><td colspan="4">No audit entries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
