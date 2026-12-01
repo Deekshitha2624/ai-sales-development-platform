@@ -1,40 +1,48 @@
 {% extends "intelligence/base.html" %}
 {% block content %}
-<div class="header"><h2>Overview Dashboard</h2><span class="badge bg-blue">Daily Accepted Today: {{ daily_accepted }} / 100</span></div>
+<div class="header"><h2>Overview Dashboard</h2><span class="badge bg-blue">Accepted today: {{ daily_accepted }} / 100</span></div>
 <div class="grid">
-  <div class="card"><div class="stat-label">Companies in CRM</div><div class="stat-val">{{ total_companies }}</div></div>
+  <div class="card"><div class="stat-label">Companies</div><div class="stat-val">{{ total_companies }}</div></div>
   <div class="card"><div class="stat-label">Researched</div><div class="stat-val">{{ researched_companies }}</div></div>
-  <div class="card"><div class="stat-label">Qualified / Review / Rej</div><div class="stat-val">{{ qualified_companies }} / {{ review_companies }} / {{ rejected_companies }}</div></div>
-  <div class="card"><div class="stat-label">Decision-Makers</div><div class="stat-val">{{ total_leads }}</div></div>
-  <div class="card"><div class="stat-label">Verified Emails</div><div class="stat-val">{{ verified_emails }}</div></div>
-  <div class="card"><div class="stat-label">Accepted Leads</div><div class="stat-val">{{ accepted_leads }}</div></div>
-  <div class="card"><div class="stat-label">Emails Sent</div><div class="stat-val">{{ emails_sent }}</div></div>
-  <div class="card"><div class="stat-label">Calls Logged</div><div class="stat-val">{{ calls_logged }}</div></div>
+  <div class="card"><div class="stat-label">Qualified / Review / Rejected</div><div class="stat-val">{{ qualified_companies }} / {{ review_companies }} / {{ rejected_companies }}</div></div>
+  <div class="card"><div class="stat-label">Decision-makers</div><div class="stat-val">{{ total_leads }}</div></div>
+  <div class="card"><div class="stat-label">Verified work emails</div><div class="stat-val">{{ verified_emails }}</div></div>
+  <div class="card"><div class="stat-label">Accepted leads</div><div class="stat-val">{{ accepted_leads }}</div></div>
+  <div class="card"><div class="stat-label">Emails sent (approved only)</div><div class="stat-val">{{ emails_sent }}</div></div>
+  <div class="card"><div class="stat-label">Calls logged</div><div class="stat-val">{{ calls_logged }}</div></div>
 </div>
 <div class="card">
-  <h3>Recent Pipeline Runs</h3>
-  <table>
-    <thead><tr><th>Job ID</th><th>Mode</th><th>Status</th><th>Discovered</th><th>Unique</th><th>Qualified</th><th>Accepted</th><th>Credits</th></tr></thead>
-    <tbody>
-      {% for j in recent_jobs %}
-      <tr><td><code>{{ j.job_id }}</code></td><td>{{ j.mode }}</td><td><span class="badge bg-gray">{{ j.status }}</span></td><td>{{ j.companies_discovered }}</td><td>{{ j.unique_companies }}</td><td>{{ j.companies_qualified }}</td><td>{{ j.leads_accepted }}</td><td>{{ j.credits_consumed }}</td></tr>
-      {% empty %}
-      <tr><td colspan="8">No pipeline runs recorded yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <h3>Start a live discovery and qualification run</h3>
+  <p>Uses BetterContact discovery/enrichment credits and performs live company-site research. Emails are never sent by this run; review and approve drafts in Email Outreach.</p>
+  {% if not provider_configured %}<p class="flash flash-err">BetterContact API key is not configured. Configure it before starting a live run.</p>{% endif %}
+  {% if active_jobs %}<p class="flash flash-ok">A pipeline job is already running. This dashboard refreshes its progress automatically.</p>{% endif %}
+  <form method="post" action="{% url 'start_pipeline' %}">
+    {% csrf_token %}
+    <div class="grid">
+      <label>Target verified leads today<input type="number" name="target" min="1" max="1000" value="100" required></label>
+      <label>Maximum API credits<input type="number" name="max_credits" min="1" max="10000" value="250" required></label>
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="worldwide" checked> Search worldwide (provider-supported countries)</label>
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="confirm_live" required> I authorize this live run and its credit budget</label>
+    </div>
+    <details><summary>Or select individual countries</summary><p>Uncheck worldwide, then select at least one target:</p>
+      <div class="grid">{% for country in countries %}<label><input type="checkbox" name="countries" value="{{ country.code }}"> {{ country.name }} ({{ country.code|upper }})</label>{% endfor %}</div>
+    </details>
+    <button class="btn btn-primary" type="submit" {% if active_jobs or not provider_configured %}disabled{% endif %}>Start live pipeline</button>
+  </form>
 </div>
 <div class="card">
-  <h3>Recent Audit Activity</h3>
-  <table>
-    <thead><tr><th>Time</th><th>Entity</th><th>Action</th><th>Details</th></tr></thead>
-    <tbody>
-      {% for a in recent_audits %}
-      <tr><td>{{ a.created_at|date:"Y-m-d H:i" }}</td><td>{{ a.entity_type }}#{{ a.entity_id }}</td><td><strong>{{ a.action }}</strong></td><td><code>{{ a.details }}</code></td></tr>
-      {% empty %}
-      <tr><td colspan="4">No audit entries yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <h3>Pipeline runs</h3>
+  <table><thead><tr><th>Job</th><th>Status / stage</th><th>Discoveries</th><th>Research</th><th>Qualified</th><th>Verified</th><th>Accepted</th><th>Credits</th><th>Errors</th></tr></thead><tbody>
+  {% for j in recent_jobs %}<tr>
+    <td><code>{{ j.job_id }}</code></td><td>{{ j.status }}<br><small>{{ j.current_stage }}</small></td>
+    <td>{{ j.companies_discovered }} / {{ j.unique_companies }} unique</td><td>{{ j.companies_researched }}</td><td>{{ j.companies_qualified }}</td>
+    <td>{{ j.emails_verified }}</td><td>{{ j.leads_accepted }} / {{ j.target_accepted_leads }}</td><td>{{ j.credits_consumed }} / {{ j.max_credits_budget }}</td>
+    <td>{% for err in j.error_log %}<details><summary>{{ err.stage }}: {{ err.message|truncatechars:80 }}</summary><pre>{{ err.message }}</pre></details>{% empty %}—{% endfor %}</td>
+  </tr>{% empty %}<tr><td colspan="9">No pipeline runs yet.</td></tr>{% endfor %}
+  </tbody></table>
 </div>
+<div class="card"><h3>Recent audit activity</h3><table><thead><tr><th>Time</th><th>Entity</th><th>Action</th><th>Details</th></tr></thead><tbody>
+{% for a in recent_audits %}<tr><td>{{ a.created_at|date:"Y-m-d H:i" }}</td><td>{{ a.entity_type }}#{{ a.entity_id }}</td><td>{{ a.action }}</td><td><code>{{ a.details }}</code></td></tr>{% empty %}<tr><td colspan="4">No audit entries.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if active_jobs %}<script>window.setTimeout(() => window.location.reload(), 5000);</script>{% endif %}
 {% endblock %}

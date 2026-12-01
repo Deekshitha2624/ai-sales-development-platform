@@ -1,2 +1,1 @@
-# openoutreach/intelligence/management/commands/__init__.py
-"""Commands package."""
+# Pin alongside the provider SDK: used to expand the built-in market catalog to ISO countries.
